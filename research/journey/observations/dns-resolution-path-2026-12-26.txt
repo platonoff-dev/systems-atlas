@@ -1,0 +1,72 @@
+# DNS resolution path observations, 2026-12-26
+# Host: Ubuntu 26.04.1, glibc 2.43-2ubuntu2.9, systemd 259.9-0ubuntu0.1, libnss-mymachines installed, libnss-mdns not installed.
+# Redacted: LAN/VPN/tailnet addresses, interface names (one contains a MAC), the search domain.
+# Public addresses of google.com and 127.0.0.53 are kept.
+
+## 1. What glibc res_ninit() makes of /etc/resolv.conf (nameserver 127.0.0.53, options edns0 trust-ad, one search domain)
+$ gcc -o resopts resopts.c && ./resopts      # tiny C probe: res_ninit(), print res.options bits
+options=0x041002c1
+RES_INIT=1 RES_RECURSE=1 RES_DEFNAMES=1 RES_DNSRCH=1
+RES_USE_EDNS0=1 RES_TRUSTAD=1
+chrome_unhandled(USEVC|IGNTC|USE_DNSSEC)=0      # the three bits Chrome's ConvertResStateToDnsConfig rejects
+nscount=1 ndots=1 retrans=5 retry=2
+ns[0]=127.0.0.53:53
+
+## 2. strace -f -tt -T -e trace=network,openat,newfstatat getent ahosts google.com   (excerpt, redacted)
+20:03:13.600246 socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC, NETLINK_ROUTE) = 3          # __check_pf for AI_ADDRCONFIG
+20:03:13.601516 sendto(3, RTM_GETADDR dump ...)                                       # answer lists v4 + global/ULA v6 addrs (redacted)
+20:03:13.612156 connect(4, {AF_UNIX, "/var/run/nscd/socket"}) = -1 ENOENT             # no nscd
+20:03:13.612833 openat(AT_FDCWD, "/etc/nsswitch.conf", O_RDONLY|O_CLOEXEC) = 3
+20:03:13.613120 openat(AT_FDCWD, "/etc/host.conf", O_RDONLY|O_CLOEXEC) = 3
+20:03:13.613317 openat(AT_FDCWD, "/etc/resolv.conf", O_RDONLY|O_CLOEXEC) = 3
+20:03:13.613548 openat(AT_FDCWD, "/etc/hosts", O_RDONLY|O_CLOEXEC) = 3                # nss "files": NOTFOUND
+20:03:13.614521 openat(AT_FDCWD, "/run/systemd/machines/google.com", ...) = -1 ENOENT  # nss "mymachines": UNAVAIL
+20:03:13.614622 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 3 # nss "dns": glibc stub resolver
+20:03:13.614677 setsockopt(3, SOL_IP, IP_RECVERR, [1], 4) = 0
+20:03:13.614738 connect(3, {AF_INET, port 53, 127.0.0.53}, 16) = 0
+20:03:13.614836 sendmmsg(3, [A query 39 bytes, AAAA query 39 bytes], 2, MSG_NOSIGNAL) = 2   # both datagrams in one syscall
+20:03:13.631206 recvfrom(3, ..55 bytes A reply.., from 127.0.0.53:53)                # +16.4 ms
+20:03:13.679103 recvfrom(3, ..67 bytes AAAA reply.., from 127.0.0.53:53)             # +64.3 ms
+20:03:13.681390 openat(AT_FDCWD, "/etc/gai.conf", O_RDONLY|O_CLOEXEC) = 3            # RFC 6724 sort
+20:03:13.681827 connect(3, {AF_INET, port 0, 142.250.75.142}) = 0                    # UDP connect() to learn source addr
+20:03:13.681917 getsockname(3, {AF_INET, <redacted-lan-ip>})
+20:03:13.682097 connect(3, {AF_INET6, port 0, 2a00:1450:4028:806::200e}) = -1 ENETUNREACH
+142.250.75.142  STREAM google.com
+2a00:1450:4028:806::200e STREAM
+
+## 3. The exact datagrams (strace -xx -e trace=sendmmsg,recvfrom), decoded by hand
+A query    : 21f5 0120 0001 0000 0000 0001 06"google"03"com"00 0001 0001 | 00 0029 04b0 00 00 0000 0000
+             id   flags=0x0120 -> RD=1, AD=1 (AD set because of trust-ad)       OPT RR: type 41, UDP size 0x04b0=1200, DO=0
+AAAA query : 78f2 0120 ... 001c 0001 | same OPT RR
+A reply    : 21f5 8180 ... answer TTL 0x000000e7=231 s, 142.250.75.174 | OPT UDP size 0xffd6=65494
+             flags=0x8180 -> QR, RD, RA; AD=0 (resolved runs DNSSEC=no)
+AAAA reply : 78f2 8180 ... answer TTL 0x0000012c=300 s, 2a00:1450:4028:806::200e | OPT UDP size 65494
+
+## 4. resolved scope routing on this machine (resolvectl dns / domain / default-route, redacted)
+Global: <loopback:127.x> <loopback:127.x>
+Link 2 (<lan-if>): <non-loopback-v4> x2            default-route: yes, no routing domains
+Link 4 (<tailnet-if>): <non-loopback-v4> <v6>      routing domains: tailnet + 100.x reverse zones only
+Link 94 (<vpn-if>): <loopback:127.x> x2 <v6>       default-route: yes, routing domain "~."
+# "~." gives the VPN link DNS_SCOPE_YES_BASE+0, which beats the LAN link's DNS_SCOPE_MAYBE,
+# so the stub's google.com queries go to the VPN client's host-local DNS proxy.
+
+## 5. Caching, per scope
+$ resolvectl query -i 94 -t A google.com    (x3; VPN scope, loopback servers)
+-- Information acquired via protocol DNS in 4.2ms.   -- Data from: network
+-- Information acquired via protocol DNS in 3.7ms.   -- Data from: network
+-- Information acquired via protocol DNS in 2.8ms.   -- Data from: network
+$ resolvectl query -i 2 -t A google.com     (x3; LAN scope, non-loopback servers)
+-- Information acquired via protocol DNS in 6.7ms.   -- Data from: network
+-- Information acquired via protocol DNS in 1.2ms.   -- Data from: cache
+-- Information acquired via protocol DNS in 983us.   -- Data from: cache
+$ resolvectl query -i 2 -t A google.com --cache=no
+-- Information acquired via protocol DNS in 5.8ms.   -- Data from: network
+# Also: dig google.com HTTPS @127.0.0.53 returned TTL 17554 (dns-2026-12-26.txt). A cache-served answer
+# can never exceed 7200 s (CACHE_TTL_MAX_USEC = 2 h in resolved-dns-cache.c), so that answer was passed through.
+
+## 6. Timing
+$ python3 -I gai_time.py     # 10x socket.getaddrinfo(host, 443, AF_UNSPEC, SOCK_STREAM, 0, AI_ADDRCONFIG)
+google.com min 2.03 ms median 3.17 ms max 16.04 ms   # glibc -> 127.0.0.53 -> host-local VPN DNS proxy (it caches)
+localhost  min 0.06 ms median 0.07 ms max 0.19 ms   # /etc/hosts hit, no datagram
+$ dig +noall +stats +answer google.com A @127.0.0.53   (x3)
+google.com. 21 IN A 142.250.75.142   ;; Query time: 3 msec / 3 msec / 2 msec

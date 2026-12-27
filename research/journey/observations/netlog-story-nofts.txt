@@ -1,0 +1,54 @@
+     -3 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://google.com speculative=False
+     -3 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_JOB_ATTACH               {"source_dependency": {"id": 64, "type": 14}}
+     -3 ms  HOST_RESOLVER_IMPL_JOB       BEGIN HOST_RESOLVER_MANAGER_JOB                      new resolver job host=https://google.com types=['A', 'AAAA', 'HTTPS'] secure_dns_mode=1
+     -3 ms  HOST_RESOLVER_IMPL_JOB       BEGIN HOST_RESOLVER_SYSTEM_TASK                      
+     +0 ms  URL_REQUEST                  BEGIN REQUEST_ALIVE                                  URL_REQUEST https://google.com/ priority=HIGHEST
+     +0 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=google.com upgrade=False
+     +0 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://google.com/ type=main frame
+     +0 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+     +0 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=dns_alpn_h3 quic=True
+     +0 ms  NETWORK_SERVICE_HOST_RESOLVER BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://google.com speculative=True
+     +0 ms  NETWORK_SERVICE_HOST_RESOLVER NONE  HOST_RESOLVER_MANAGER_JOB_ATTACH               {"source_dependency": {"id": 64, "type": 14}}
+    +48 ms  HOST_RESOLVER_IMPL_JOB       END   HOST_RESOLVER_SYSTEM_TASK                      getaddrinfo() returned 2 addresses, first ['142.250.75.174:0', '[2a00:1450:4028:80a::200e]:0']
+    +67 ms  SSL_CONNECT_JOB              NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.250.75.174', '2a00:1450:4028:80a::200e']
+    +67 ms  SSL_CONNECT_JOB              NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.250.75.174', '2a00:1450:4028:80a::200e']
+    +68 ms  SOCKET                       BEGIN TCP_CONNECT_ATTEMPT                            connect() to [2a00:1450:4028:80a::200e]:443
+    +68 ms  SOCKET                       END   TCP_CONNECT_ATTEMPT                            connect() failed, errno=101
+    +68 ms  SOCKET                       BEGIN TCP_CONNECT_ATTEMPT                            connect() to 142.250.75.174:443
+   +170 ms  SOCKET                       BEGIN SSL_CONNECT                                    
+   +331 ms  HTTP_STREAM_JOB              NONE  HTTP2_SESSION_POOL_IMPORTED_SESSION_FROM_SOCKET {"source_dependency": {"id": 114, "type": 11}}
+   +331 ms  SOCKET                       END   SSL_CONNECT                                    TLS 1.3 cipher=TLS_AES_128_GCM_SHA256 group=X25519MLKEM768 sig=ecdsa_secp256r1_sha256 alpn=h2 ech=False resumed=False
+   +333 ms  URL_REQUEST                  END   URL_REQUEST_START_JOB                          {"net_error": -3}
+   +334 ms  URL_REQUEST                  BEGIN REQUEST_ALIVE                                  URL_REQUEST https://google.com/ priority=HIGHEST
+   +334 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=google.com upgrade=False
+   +334 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://google.com/ type=main frame
+   +334 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+   +334 ms  HTTP_STREAM_JOB              NONE  HTTP2_SESSION_POOL_FOUND_EXISTING_SESSION      {"source_dependency": {"id": 114, "type": 11}}
+   +334 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=dns_alpn_h3 quic=True
+   +334 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://google.com speculative=False
+   +334 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.250.75.174', '2a00:1450:4028:80a::200e']
+   +334 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.250.75.174', '2a00:1450:4028:80a::200e']
+   +335 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_HTTP2_SEND_REQUEST_HEADERS    request: :method: GET :authority: google.com :scheme: https :path: /
+   +807 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_READ_RESPONSE_HEADERS         HTTP/1.1 301 | location: https://www.google.com/ | content-type: text/html; charset=UTF-8 | cache-control: public, max-age=2592000 | server: gws | alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+   +810 ms  HTTP_STREAM_JOB_CONTROLLER   NONE  HTTP_STREAM_JOB_CONTROLLER_ALT_SVC_FOUND       alt-svc known: quic www.google.com:443, expires 2027-01-25 20:20:55
+   +810 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=alternative quic=True
+   +810 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://www.google.com speculative=False
+   +810 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.251.154.119', '142.251.152.119', '142.251.150.119']
+   +810 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.251.154.119', '142.251.152.119', '142.251.150.119']
+   +810 ms  URL_REQUEST                  NONE  URL_REQUEST_REDIRECTED                         redirect -> https://www.google.com/
+   +810 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=www.google.com upgrade=False
+   +810 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://www.google.com/ type=main frame
+   +811 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+   +811 ms  HTTP_STREAM_JOB              NONE  HTTP2_SESSION_POOL_FOUND_EXISTING_SESSION      {"source_dependency": {"id": 108, "type": 11}}
+   +812 ms  URL_REQUEST                  END   URL_REQUEST_START_JOB                          {"net_error": -3}
+   +813 ms  URL_REQUEST                  BEGIN REQUEST_ALIVE                                  URL_REQUEST https://www.google.com/ priority=HIGHEST
+   +813 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=www.google.com upgrade=False
+   +813 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://www.google.com/ type=main frame
+   +813 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_HTTP2_SEND_REQUEST_HEADERS    request: :method: GET :authority: www.google.com :scheme: https :path: /
+   +813 ms  HTTP_STREAM_JOB_CONTROLLER   NONE  HTTP_STREAM_JOB_CONTROLLER_ALT_SVC_FOUND       alt-svc known: quic www.google.com:443, expires 2027-01-25 20:20:55
+   +813 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+   +813 ms  HTTP_STREAM_JOB              NONE  HTTP2_SESSION_POOL_FOUND_EXISTING_SESSION      {"source_dependency": {"id": 108, "type": 11}}
+   +813 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=alternative quic=True
+   +888 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CERTIFICATE_VERIFIED              QUIC cert verified, first SANs ['*.google.com', '*.admin.google.com', '*.appengine.google.com']
+   +889 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CRYPTO_HANDSHAKE_COMPLETE         {"received_server_padding": false}
+  +1235 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_READ_RESPONSE_HEADERS         HTTP/1.1 200 | content-type: text/html; charset=UTF-8 | cache-control: private, max-age=0 | content-encoding: gzip | server: gws | alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000

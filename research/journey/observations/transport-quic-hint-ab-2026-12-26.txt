@@ -1,0 +1,38 @@
+# A/B: where the "expires 293878-01-10" QUIC hint comes from (Chrome for Testing 159.0.8154.112, Linux, fresh profiles)
+# Local addresses, ports and profile paths removed. Times are ms relative to REQUEST_ALIVE for https://google.com/.
+
+## A: existing cold run (default flags; CfT applies testing/variations/fieldtrial_testing_config.json)
+  -22  HTTP_STREAM_JOB_CONTROLLER  is_preconnect=true url=https://www.google.com/
+  -22  ALT_SVC_FOUND  quic www.google.com:443, expires 293878-01-10 04:00:54
+   -3  HTTP_STREAM_JOB_CONTROLLER  is_preconnect=true url=https://google.com/
+   +1  ALT_SVC_FOUND  quic google.com:443, expires 293878-01-10 04:00:54
+   +1  HTTP_STREAM_JOB type=alternative using_quic=true / type=main using_quic=false (should_wait=true)
+   +3  HTTP_STREAM_JOB_DELAYED delay=0 -> main (TCP) job resumed at once
+ Hosts with the infinite hint in this run: google.com, www.google.com only.
+ Hosts that got a dns_alpn_h3 job instead (no hint): update.googleapis.com, redirector.gvt1.com,
+   www.gstatic.com, play.google.com, ogads-pa.clients6.google.com, content-autofill.googleapis.com
+
+## B: same binary, fresh profile, plus --disable-field-trial-config
+ $ chrome --headless=new --no-first-run --disable-field-trial-config --log-net-log=... https://google.com/
+  +0  HTTP_STREAM_JOB type=dns_alpn_h3 using_quic=true   (no ALT_SVC_FOUND for google.com)
+  +1  HTTP_STREAM_JOB type=main using_quic=false (should_wait=true)
+ +56  host resolver SYSTEM task done (getaddrinfo; no HTTPS RR available to Chrome) -> dns_alpn_h3 job ends
+ +56  main job resumed; +342 HTTP2_SESSION_POOL_IMPORTED_SESSION_FROM_SOCKET, proto h2
+ First www.google.com alt-svc appears at +796: expires 2027-01-25 (30 days, learned from a response header)
+
+## QUIC pooling in run A (google.com request rides the www.google.com connection)
+  -18  QUIC_SESSION #56 host=www.google.com (preconnect), peer 142.251.157.119
+  +69  #56 QUIC_SESSION_ORIGIN_FRAME_RECEIVED origins include https://google.com
+   +3  QUIC_SESSION #75 host=google.com, peer 142.250.75.174
+ +167  QUIC_SESSION_POOL_POOLED_WITH_DIFFERENT_IP_SESSION destination=https://google.com -> #56
+ +167  #75 QUIC_SESSION_CLOSED quic_error=62 "An active session exists for the given IP."
+ +168  URL_REQUEST https://google.com/ HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION #56; HEADERS sent
+ +532  HTTP3 :status 301 decoded
+ +535  www.google.com: QUIC_SESSION_POOL_USE_EXISTING_SESSION #56
+ #56 transport params sent: google_connection_options ORIG,NOIP,ECCP; QUIC version RFCv1
+ QUIC_SESSION_ZERO_RTT_STATE NotAttempted (cold and warm runs; warm run = new process, same profile)
+
+## RTT samples (first server packet after client Initial / TCP connect duration)
+ 142.251.157.119 (QUIC #56): 41 ms      142.250.75.174 (QUIC #75): 103 ms
+ TCP run, google.com 142.250.75.174: connect 104 ms, TLS 160 ms, request at +327, 301 headers at +764
+ IPv6: every TCP and UDP connect() to an IPv6 address failed at once with errno 101 / ERR_ADDRESS_UNREACHABLE (-109)

@@ -1,0 +1,47 @@
+     -3 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://google.com speculative=False
+     -3 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_JOB_ATTACH               {"source_dependency": {"id": 131, "type": 14}}
+     -3 ms  HOST_RESOLVER_IMPL_JOB       BEGIN HOST_RESOLVER_MANAGER_JOB                      new resolver job host=https://google.com types=['A', 'HTTPS'] secure_dns_mode=2
+     -3 ms  HOST_RESOLVER_IMPL_JOB       BEGIN HOST_RESOLVER_DNS_TASK                         {"secure": true, "transactions_needed": [{"dns_query_type": "HTTPS"}, {"dns_query_type": "A"}]}
+     -2 ms  HOST_RESOLVER_IMPL_JOB       NONE  DNS_TRANSACTION                                {"source_dependency": {"id": 132, "type": 45}}
+     -2 ms  HOST_RESOLVER_IMPL_JOB       NONE  DNS_TRANSACTION                                {"source_dependency": {"id": 134, "type": 45}}
+     -2 ms  DNS_TRANSACTION              BEGIN DNS_TRANSACTION                                {"hostname": "google.com", "query_type": 65}
+     -2 ms  DNS_OVER_HTTPS               BEGIN REQUEST_ALIVE                                  URL_REQUEST https://dns.google/dns-query?dns=AAABAAABAAAAAAABBmdvb2dsZQNjb20AAEEAAQAAKRAAAAAAAABZAAwAVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA priority=IDLE
+     -2 ms  DNS_TRANSACTION              BEGIN DNS_TRANSACTION                                {"hostname": "google.com", "query_type": 1}
+     -2 ms  DNS_OVER_HTTPS               BEGIN REQUEST_ALIVE                                  URL_REQUEST https://dns.google/dns-query?dns=AAABAAABAAAAAAABBmdvb2dsZQNjb20AAAEAAQAAKRAAAAAAAABZAAwAVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA priority=IDLE
+     -2 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+     -2 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=dns_alpn_h3 quic=True
+     -2 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://dns.google speculative=False
+     -2 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['8.8.8.8', '8.8.4.4']
+     -2 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['8.8.8.8', '8.8.4.4']
+     -1 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+     -1 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=dns_alpn_h3 quic=True
+     -1 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://dns.google speculative=False
+     -1 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['8.8.8.8', '8.8.4.4']
+     -1 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['8.8.8.8', '8.8.4.4']
+     +0 ms  URL_REQUEST                  BEGIN REQUEST_ALIVE                                  URL_REQUEST https://google.com/ priority=HIGHEST
+     +0 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=google.com upgrade=False
+     +0 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://google.com/ type=main frame
+     +0 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=dns_alpn_h3 quic=True
+     +1 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+     +1 ms  NETWORK_SERVICE_HOST_RESOLVER BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://google.com speculative=True
+     +1 ms  NETWORK_SERVICE_HOST_RESOLVER NONE  HOST_RESOLVER_MANAGER_JOB_ATTACH               {"source_dependency": {"id": 131, "type": 14}}
+   +135 ms  HOST_RESOLVER_IMPL_JOB       END   HOST_RESOLVER_DNS_TASK                         {"results": [{"domain_name": "google.com", "endpoints": [{"address": "142.251.38.238", "port": 0}], "hosts": [], "query_type": "A", "source"
+   +212 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CERTIFICATE_VERIFIED              QUIC cert verified, first SANs ['*.google.com', '*.admin.google.com', '*.appengine.google.com']
+   +213 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CRYPTO_HANDSHAKE_COMPLETE         {"received_server_padding": false}
+   +215 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CERTIFICATE_VERIFIED              QUIC cert verified, first SANs ['*.google.com', '*.admin.google.com', '*.appengine.google.com']
+   +216 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_QUIC_SEND_REQUEST_HEADERS     request: :method: GET :authority: google.com :scheme: https :path: /
+   +216 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CRYPTO_HANDSHAKE_COMPLETE         {"received_server_padding": false}
+   +580 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_READ_RESPONSE_HEADERS         HTTP/1.1 301 | location: https://www.google.com/ | content-type: text/html; charset=UTF-8 | cache-control: public, max-age=2592000 | server: gws | alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+   +582 ms  URL_REQUEST                  NONE  URL_REQUEST_REDIRECTED                         redirect -> https://www.google.com/
+   +583 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=www.google.com upgrade=False
+   +583 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://www.google.com/ type=main frame
+   +583 ms  HTTP_STREAM_JOB_CONTROLLER   NONE  HTTP_STREAM_JOB_CONTROLLER_ALT_SVC_FOUND       alt-svc known: quic www.google.com:443, expires 2027-01-25 20:20:53
+   +583 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=alternative quic=True
+   +583 ms  QUIC_SESSION_POOL_DIRECT_JOB BEGIN HOST_RESOLVER_MANAGER_REQUEST                  resolve https://www.google.com speculative=False
+   +583 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.251.150.119', '142.251.154.119', '142.251.157.119']
+   +583 ms  QUIC_SESSION_POOL_DIRECT_JOB NONE  HOST_RESOLVER_MANAGER_CACHE_HIT                HostCache hit -> ['142.251.150.119', '142.251.154.119', '142.251.157.119']
+   +584 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+   +586 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_QUIC_SEND_REQUEST_HEADERS     request: :method: GET :authority: www.google.com :scheme: https :path: /
+   +586 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CERTIFICATE_VERIFIED              QUIC cert verified, first SANs ['*.google.com', '*.admin.google.com', '*.appengine.google.com']
+   +659 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CRYPTO_HANDSHAKE_COMPLETE         {"received_server_padding": false}
+  +1051 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_READ_RESPONSE_HEADERS         HTTP/1.1 200 | content-type: text/html; charset=UTF-8 | cache-control: private, max-age=0 | content-encoding: gzip | server: gws | alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000

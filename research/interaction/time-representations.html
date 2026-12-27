@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five ways to draw it</title>
+<meta name="description" content="The same illustrative name-resolution data drawn five ways: ordinal steps, waterfall, stack chart, sequence lanes, and a branch-and-bottleneck map.">
+<style>
+:root {
+  --bg: #f7f7f5; --fg: #1c1c1a; --muted: #5d5d57; --line: #d6d5cf; --panel: #fff;
+  --accent: #2456c4; --accent-soft: #e5ecfb; --ghost: #a3a29b; --b: #7a4cc2; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #151514; --fg: #ebeae5; --muted: #a5a49d; --line: #3a3a36; --panel: #1f1f1d; --accent: #8cadff; --accent-soft: #233050; --ghost: #6e6d68; --b: #c4a2ff; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #151514; --fg: #ebeae5; --muted: #a5a49d; --line: #3a3a36; --panel: #1f1f1d; --accent: #8cadff; --accent-soft: #233050; --ghost: #6e6d68; --b: #c4a2ff; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; margin: .2rem 0; }
+.lede { color: var(--muted); margin: 0 0 1rem; max-width: 46rem; }
+.bar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: .5rem 0; border-bottom: 1px solid var(--line); margin-bottom: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; color: inherit; border: 0; border-right: 1px solid var(--line); background: var(--panel); padding: .25rem .7rem; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.note { font-size: .85rem; color: var(--muted); }
+section.rep { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem 1rem; margin-bottom: 1rem; }
+section.rep h2 { font-size: 1.1rem; margin: 0; }
+section.rep .seen { font-size: .85rem; color: var(--muted); margin: .1rem 0 .6rem; }
+.verdict { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; font-size: .88rem; margin-top: .7rem; border-top: 1px solid var(--line); padding-top: .6rem; }
+.verdict b { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+@media (max-width: 640px) { .verdict { grid-template-columns: 1fr; } }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+svg .muted { fill: var(--muted); }
+svg .ghost { fill: var(--ghost); }
+.ord { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.ord li { border: 1px solid var(--line); border-radius: 6px; padding: .25rem .5rem; font-size: .85rem; }
+.ord li.skip { border-style: dashed; color: var(--ghost); text-decoration: line-through; }
+.ord li .n { color: var(--muted); font-size: .75rem; margin-right: .25rem; }
+.ord .sub { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; padding-left: 1.2rem; border-left: 2px solid var(--accent); margin: 2px 0 2px 1rem; }
+.scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <p class="note">Systems Atlas · interaction research · companion to the <a href="dive-and-return-study.html">dive and return study</a></p>
+  <h1>Five ways to draw the same lookup</h1>
+  <p class="lede">The same data each time: the browser finds google.com’s address, the resolver is the recursive one, and the cache can hit, miss, or be cold. Switch the path and watch what each picture does with the steps that did not happen. All numbers are illustrative.</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Path">
+      <button type="button" data-sc="hit" aria-pressed="true">Cache hit</button>
+      <button type="button" data-sc="miss" aria-pressed="false">Cache miss</button>
+      <button type="button" data-sc="cold" aria-pressed="false">Cold miss</button>
+    </div>
+    <span class="note" id="total" aria-live="polite"></span>
+  </div>
+
+  <section class="rep" aria-labelledby="h1r">
+    <h2 id="h1r">1. Ordinal steps (a story spine)</h2>
+    <p class="seen">Seen in: debugger stepping, Raft by The Secret Lives of Data, step lists in explainers.</p>
+    <div id="ordinal"></div>
+    <div class="verdict">
+      <div><b>Good at</b>Order, and a place to stand. Every step is the same size, so short steps are as easy to land on as long ones. Skipped steps can stay visible.</div>
+      <div><b>Weak at</b>Duration and overlap. 0.05 ms and 40 ms look the same. Concurrency needs an extra mark.</div>
+      <div><b>For the Atlas</b>The navigation backbone. Use it at every layer.</div>
+    </div>
+  </section>
+
+  <section class="rep" aria-labelledby="h2r">
+    <h2 id="h2r">2. Waterfall (indented rows, time to scale)</h2>
+    <p class="seen">Seen in: Chrome DevTools Network panel, Honeycomb and Jaeger trace views.</p>
+    <div class="scroll" id="waterfall"></div>
+    <div class="verdict">
+      <div><b>Good at</b>Where the time went, nesting by indent, and overlap (A and AAAA in parallel). A skipped phase simply has no bar, as in DevTools when no DNS lookup happens.</div>
+      <div><b>Weak at</b>Tiny steps vanish next to big ones. Deep nesting turns into a long, indented list that has to be read like code.</div>
+      <div><b>For the Atlas</b>A secondary view inside each layer, beside the spine. Not the way you move around.</div>
+    </div>
+  </section>
+
+  <section class="rep" aria-labelledby="h3r">
+    <h2 id="h3r">3. Stack chart (time across, depth down)</h2>
+    <p class="seen">Seen in: Chrome Performance flame chart, Firefox Profiler stack chart, Perfetto slices.</p>
+    <div class="scroll" id="stack"></div>
+    <div class="verdict">
+      <div><b>Good at</b>Showing every layer at once. A parent is exactly as wide as its children together, which makes “zoom into this” obvious.</div>
+      <div><b>Weak at</b>Labels: most blocks are too narrow to read without zooming. It needs pan and zoom to be usable, and zoom is what disorients.</div>
+      <div><b>For the Atlas</b>A map or minimap of the whole journey for curious readers. Never the main view.</div>
+    </div>
+  </section>
+
+  <section class="rep" aria-labelledby="h4r">
+    <h2 id="h4r">4. Sequence lanes (who talks to whom)</h2>
+    <p class="seen">Seen in: Wireshark Flow Graph, sequence diagrams, Perfetto tracks with flow arrows.</p>
+    <div class="scroll" id="sequence"></div>
+    <div class="verdict">
+      <div><b>Good at</b>Actors and messages. Concurrency is natural: two arrows leave at once. A cache hit is visibly a shorter conversation.</div>
+      <div><b>Weak at</b>Nesting. Everyone is on one level, and each extra actor costs width, which narrow screens do not have.</div>
+      <div><b>For the Atlas</b>The body of a layer where several machines talk, such as the resolver layer. Lanes only where work really runs in parallel.</div>
+    </div>
+  </section>
+
+  <section class="rep" aria-labelledby="h5r">
+    <h2 id="h5r">5. Branch-and-bottleneck map (all paths, one taken)</h2>
+    <p class="seen">Seen in: choice-based game structure (Sam Kabo Ashwell), metro maps, state diagrams.</p>
+    <div class="scroll" id="branch"></div>
+    <div class="verdict">
+      <div><b>Good at</b>Alternate paths. Every way through is drawn, and they all rejoin at <i>Reply</i>. You can see what a hit saves you without imagining it.</div>
+      <div><b>Weak at</b>Time and depth. It shows one layer, and it gets crowded quickly with more than three branches.</div>
+      <div><b>For the Atlas</b>Where a layer forks. In the study it is folded into the spine as crossed-out skipped steps and a fork and rejoin mark.</div>
+    </div>
+  </section>
+
+  <p class="note">Simplifications: the OS step is shown even though Chrome can skip it with its own DNS client or DNS over HTTPS. Root and .com are usually cached for days, which is why “Cache miss” skips them and “Cold miss” is rare.</p>
+</main>
+<script>
+"use strict";
+let sc = "hit";
+const fmt = ms => ms < 1 ? "<1 ms" : Math.round(ms) + " ms";
+function model(sc) {
+  const r = [
+    { n: "Receive", ms: 6 },
+    { n: "Check cache", ms: 0.3 },
+    { n: "Ask root", ms: 25, skip: sc !== "cold" },
+    { n: "Ask .com", ms: 30, skip: sc !== "cold" },
+    { n: "Ask ns1.google.com", ms: 40, skip: sc === "hit" },
+    { n: "Reply", ms: 6 },
+  ];
+  const rTot = r.filter(x => !x.skip).reduce((a, x) => a + x.ms, 0);
+  return { n: "Name resolution", kids: [
+    { n: "Browser cache", ms: 0.05 },
+    { n: "Ask the OS", ms: 0.4 },
+    { n: "Recursive resolver", lanes: [{ n: "A", ms: rTot }, { n: "AAAA", ms: rTot, off: 0.4 }], kids: r },
+    { n: "Answer", ms: 0.1 },
+  ] };
+}
+// Lay out start times and depth for the time-based views.
+function layout(node, start = 0, depth = 0, out = []) {
+  node.start = start; node.depth = depth; out.push(node);
+  if (node.kids) {
+    let t = start;
+    for (const k of node.kids) { if (k.skip) { k.start = t; k.depth = depth + 1; k.dur = 0; out.push(k); continue; } layout(k, t, depth + 1, out); t += k.dur; }
+    node.dur = node.lanes ? Math.max(...node.lanes.map(l => (l.off || 0) + l.ms)) : t - start;
+  } else node.dur = node.ms;
+  return out;
+}
+
+function ordinal(m) {
+  const li = (k, i) => `<li class="${k.skip ? "skip" : ""}"><span class="n">${i + 1}</span>${k.n}${k.lanes ? " (A ∥ AAAA)" : ""}</li>`;
+  return `<ol class="ord" aria-label="Steps">${m.kids.map((k, i) => li(k, i) + (k.kids ? `<li class="sub" aria-label="Inside ${k.n}"><ol class="ord">${k.kids.map(li).join("")}</ol></li>` : "")).join("")}</ol>`;
+}
+function waterfall(rows, tot) {
+  const W = 720, L = 190, R = 60, rh = 20, H = rows.length * rh + 10, s = (W - L - R) / tot;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Waterfall: total ${fmt(tot)}">${rows.map((r, i) => {
+    const y = i * rh + 4;
+    const label = `<text x="${8 + r.depth * 14}" y="${y + 13}" class="${r.skip ? "ghost" : ""}">${r.n}</text>`;
+    if (r.skip) return label + `<text x="${W - 4}" y="${y + 13}" text-anchor="end" class="ghost">skipped</text>`;
+    const bars = r.lanes
+      ? r.lanes.map((l, k) => `<rect x="${L + (r.start + (l.off || 0)) * s}" y="${y + 3 + k * 7}" width="${Math.max(2, l.ms * s)}" height="6" rx="1" fill="${k ? "var(--b)" : "var(--accent)"}"/>`).join("")
+      : `<rect x="${L + r.start * s}" y="${y + 3}" width="${Math.max(2, r.dur * s)}" height="12" rx="2" fill="var(--fg)" opacity="${.35 + .2 * (2 - Math.min(r.depth, 2))}"/>`;
+    return label + bars + `<text x="${W - 4}" y="${y + 13}" text-anchor="end" class="muted">${fmt(r.dur)}</text>`;
+  }).join("")}</svg>`;
+}
+function stack(rows, tot) {
+  const W = 720, rh = 26, depth = Math.max(...rows.map(r => r.depth)) + 1, H = depth * rh + 22, s = W / tot;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stack chart, ${depth} layers deep">${rows.filter(r => !r.skip).map(r => {
+    const x = r.start * s, w = Math.max(1.5, r.dur * s), y = r.depth * rh;
+    const fits = w > r.n.length * 6.6 + 8;
+    return `<g><title>${r.n}: ${fmt(r.dur)}</title><rect x="${x}" y="${y}" width="${w}" height="${rh - 3}" rx="2" fill="var(--accent)" opacity="${.9 - r.depth * .22}"/>${fits ? `<text x="${x + 5}" y="${y + 16}" style="fill:var(--panel)">${r.n}</text>` : ""}</g>`;
+  }).join("")}<text x="0" y="${H - 4}" class="muted">0 ms</text><text x="${W}" y="${H - 4}" text-anchor="end" class="muted">${fmt(tot)} · narrow blocks need zoom to read</text></svg>`;
+}
+function sequence(sc) {
+  const A = ["Browser", "OS", "Resolver", "Root", ".com", "ns1.google.com"];
+  const W = 720, gap = W / A.length, X = i => gap * i + gap / 2;
+  const msgs = [[0, 1, "google.com?"], [1, 2, "A?", 2, "AAAA?"]];
+  if (sc === "cold") msgs.push([2, 3, "google.com?"], [3, 2, "ask .com"], [2, 4, "google.com?"], [4, 2, "ask ns1.google.com"]);
+  if (sc !== "hit") msgs.push([2, 5, "google.com?"], [5, 2, "192.0.2.10, keep 300 s"]);
+  msgs.push([2, 1, "192.0.2.10", 2, "2001:db8::a"], [1, 0, "192.0.2.10"]);
+  const rh = 32, top = 28, H = top + msgs.length * rh + 30;
+  const arrow = (a, b, y, label, col) => {
+    const x1 = X(a), x2 = X(b), d = x2 > x1 ? 1 : -1;
+    return `<line x1="${x1}" y1="${y}" x2="${x2 - d * 6}" y2="${y}" stroke="${col}" stroke-width="1.6"/><path d="M${x2} ${y} l${-d * 8} -4 v8 z" fill="${col}"/><text x="${(x1 + x2) / 2}" y="${y - 5}" text-anchor="middle">${label}</text>`;
+  };
+  let out = A.map((n, i) => {
+    const used = msgs.some(m => m[0] === i || m[1] === i);
+    return `<text x="${X(i)}" y="14" text-anchor="middle" class="${used ? "" : "ghost"}">${n}</text><line x1="${X(i)}" y1="20" x2="${X(i)}" y2="${H - 14}" stroke="var(--line)" stroke-dasharray="${used ? "0" : "3 4"}"/>`;
+  }).join("");
+  msgs.forEach((m, k) => {
+    const y = top + k * rh + 18;
+    out += arrow(m[0], m[1], m[3] ? y - 4 : y, m[3] ? `${m[2]} ∥ ${m[4]}` : m[2], "var(--accent)");
+    if (m[3]) out += arrow(m[0], m[1], y + 3, "", "var(--b)");
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sequence: ${msgs.length} exchanges">${out}<text x="0" y="${H + 4}" class="muted">Rows show order, not duration. Blue and purple: the A and AAAA questions in parallel.</text></svg>`;
+}
+function branch(sc) {
+  const N = { cache: [60, 70, "Check cache"], root: [210, 130, "Ask root"], com: [350, 130, "Ask .com"], ns1: [490, 70, "Ask ns1"], reply: [650, 70, "Reply"] };
+  const E = [["cache", "reply", "hit", -50], ["cache", "ns1", "miss", 0], ["cache", "root", "cold", 0], ["root", "com", "cold", 0], ["com", "ns1", "cold", 0], ["ns1", "reply", "miss cold", 0]];
+  const on = e => e[2].split(" ").includes(sc);
+  const edges = E.map(e => {
+    const [x1, y1] = N[e[0]], [x2, y2] = N[e[1]];
+    const p = e[3] ? `M${x1 + 45} ${y1} C ${x1 + 120} ${y1 + e[3]}, ${x2 - 120} ${y2 + e[3]}, ${x2 - 45} ${y2}` : `M${x1 + 45} ${y1} L ${x2 - 45} ${y2}`;
+    return `<path d="${p}" fill="none" stroke="${on(e) ? "var(--accent)" : "var(--ghost)"}" stroke-width="${on(e) ? 3 : 1.5}" stroke-dasharray="${on(e) ? "0" : "5 5"}"/>`;
+  }).join("");
+  const used = new Set(E.filter(on).flatMap(e => [e[0], e[1]]));
+  const nodes = Object.entries(N).map(([k, [x, y, l]]) =>
+    `<rect x="${x - 45}" y="${y - 15}" width="90" height="30" rx="15" fill="var(--panel)" stroke="${used.has(k) ? "var(--accent)" : "var(--ghost)"}" stroke-width="${used.has(k) ? 2 : 1}" stroke-dasharray="${used.has(k) ? "0" : "4 3"}"/><text x="${x}" y="${y + 4}" text-anchor="middle" class="${used.has(k) ? "" : "ghost"}">${l}</text>`).join("");
+  const tags = `<text x="355" y="16" text-anchor="middle" class="${sc === "hit" ? "" : "muted"}">hit</text><text x="270" y="64" text-anchor="middle" class="${sc === "miss" ? "" : "muted"}">miss</text><text x="125" y="122" text-anchor="middle" class="${sc === "cold" ? "" : "muted"}">cold</text><text x="650" y="110" text-anchor="middle" class="muted">every path rejoins here</text>`;
+  return `<svg viewBox="0 0 720 160" role="img" aria-label="Branch map, ${sc} path highlighted">${edges}${nodes}${tags}</svg>`;
+}
+function draw() {
+  const m = model(sc), rows = layout(m), tot = m.dur;
+  document.getElementById("ordinal").innerHTML = ordinal(m);
+  document.getElementById("waterfall").innerHTML = waterfall(rows, tot);
+  document.getElementById("stack").innerHTML = stack(rows, tot);
+  document.getElementById("sequence").innerHTML = sequence(sc);
+  document.getElementById("branch").innerHTML = branch(sc);
+  document.getElementById("total").textContent = `Total, illustrative: about ${fmt(tot)}`;
+  document.querySelectorAll("[data-sc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sc === sc));
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (b) { sc = b.dataset.sc; draw(); } });
+draw();
+</script>
+</body>
+</html>

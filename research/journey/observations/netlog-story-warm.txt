@@ -1,0 +1,25 @@
+    -20 ms  QUIC_SESSION_POOL_ASYNC_DNS_JOB NONE  HOST_RESOLVER_MANAGER_JOB_ATTACH               {"source_dependency": {"id": 41, "type": 14}}
+    -20 ms  HOST_RESOLVER_IMPL_JOB       BEGIN HOST_RESOLVER_MANAGER_JOB                      new resolver job host=https://www.google.com types=['A', 'AAAA', 'HTTPS'] secure_dns_mode=1
+    -20 ms  HOST_RESOLVER_IMPL_JOB       BEGIN HOST_RESOLVER_SYSTEM_TASK                      
+    -17 ms  HOST_RESOLVER_IMPL_JOB       END   HOST_RESOLVER_SYSTEM_TASK                      getaddrinfo() returned 16 addresses, first ['142.251.157.119:0', '142.251.156.119:0']
+     +1 ms  URL_REQUEST                  BEGIN REQUEST_ALIVE                                  URL_REQUEST https://google.com/ priority=HIGHEST
+     +1 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=google.com upgrade=False
+     +1 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://google.com/ type=main frame
+     +2 ms  URL_REQUEST                  NONE  URL_REQUEST_REDIRECTED                         redirect -> https://www.google.com/
+     +2 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=www.google.com upgrade=False
+     +2 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://www.google.com/ type=main frame
+     +2 ms  HTTP_STREAM_JOB_CONTROLLER   NONE  HTTP_STREAM_JOB_CONTROLLER_ALT_SVC_FOUND       alt-svc known: quic www.google.com:443, expires 2027-01-25 19:47:55
+     +2 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+     +2 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=alternative quic=True
+     +7 ms  URL_REQUEST                  BEGIN REQUEST_ALIVE                                  URL_REQUEST https://www.google.com/async/folae?async=_fmt:pb&udm=50&client_locale=en-US&client_country=us priority=IDLE
+     +7 ms  URL_REQUEST                  NONE  TRANSPORT_SECURITY_STATE_SHOULD_UPGRADE_TO_SSL HSTS check host=www.google.com upgrade=False
+     +7 ms  URL_REQUEST                  BEGIN URL_REQUEST_START_JOB                          start job GET https://www.google.com/async/folae?async=_fmt:pb&udm=50&client_locale=en-US&client_country=us type=other
+     +8 ms  HTTP_STREAM_JOB_CONTROLLER   NONE  HTTP_STREAM_JOB_CONTROLLER_ALT_SVC_FOUND       alt-svc known: quic www.google.com:443, expires 2027-01-25 19:47:55
+     +8 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=main quic=False
+     +8 ms  HTTP_STREAM_JOB              BEGIN HTTP_STREAM_JOB                                stream job type=alternative quic=True
+    +62 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CERTIFICATE_VERIFIED              QUIC cert verified, first SANs ['*.google.com', '*.admin.google.com', '*.appengine.google.com']
+    +62 ms  QUIC_SESSION                 NONE  QUIC_SESSION_CRYPTO_HANDSHAKE_COMPLETE         {"received_server_padding": true}
+    +63 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_QUIC_SEND_REQUEST_HEADERS     request: :method: GET :authority: www.google.com :scheme: https :path: /
+    +63 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_QUIC_SEND_REQUEST_HEADERS     request: :method: GET :authority: www.google.com :scheme: https :path: /async/folae?async=_fmt:pb&udm=50&client_locale=en-US&clie
+   +153 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_READ_RESPONSE_HEADERS         HTTP/1.1 200 | content-type: application/x-protobuffer | content-encoding: gzip | server: gws | alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+   +482 ms  URL_REQUEST                  NONE  HTTP_TRANSACTION_READ_RESPONSE_HEADERS         HTTP/1.1 200 | content-type: text/html; charset=UTF-8 | cache-control: private, max-age=0 | content-encoding: gzip | server: gws | alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000

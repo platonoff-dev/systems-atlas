@@ -1,0 +1,36 @@
+$ curl -sS -o /dev/null -D - http://google.com/ | grep -iE "^(HTTP|location|server|strict)"
+HTTP/1.1 301 Moved Permanently
+Location: http://www.google.com/
+Server: gws
+
+$ curl -sS -o /dev/null -D - https://google.com/ | grep -iE "^(HTTP|location|server|alt-svc|strict|cache-control|content-length)"
+HTTP/2 301 
+location: https://www.google.com/
+cache-control: public, max-age=2592000
+server: gws
+content-length: 220
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+
+$ curl -sS -o /dev/null -D - https://www.google.com/ | grep -iE "^(HTTP|server|alt-svc|strict|cache-control|content-type)"
+HTTP/2 200 
+content-type: text/html; charset=ISO-8859-1
+cache-control: private, max-age=0
+server: gws
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+
+$ curl -sS -o /dev/null -w timings https://www.google.com/
+dns=0.006739s tcp=0.046660s tls=0.129207s ttfb=0.515663s total=0.594170s http=2 ip=142.251.155.119
+
+$ openssl s_client -connect google.com:443 -servername google.com -alpn h2,http/1.1 -groups X25519MLKEM768:X25519 </dev/null 2>/dev/null | grep -E "^(Protocol|Cipher|ALPN|Negotiated TLS1.3 group|Server Temp Key| *[0-9] s:| *i:|subject|issuer|Peer signature)"
+ 0 s:CN=*.google.com
+   i:C=US, O=Google Trust Services, CN=WR2
+ 1 s:C=US, O=Google Trust Services, CN=WR2
+   i:C=US, O=Google Trust Services LLC, CN=GTS Root R1
+ 2 s:C=US, O=Google Trust Services LLC, CN=GTS Root R1
+   i:C=BE, O=GlobalSign nv-sa, OU=Root CA, CN=GlobalSign Root CA
+Peer signature type: ecdsa_secp256r1_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+Protocol: TLSv1.3
+ALPN protocol: h2
+
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)

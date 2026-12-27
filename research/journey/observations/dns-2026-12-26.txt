@@ -1,0 +1,32 @@
+$ dig +noall +answer +comments google.com A @127.0.0.53 | grep -E "status|ANSWER|IN"
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 20624
+google.com.		226	IN	A	142.250.75.142
+
+$ dig +noall +answer google.com AAAA @127.0.0.53
+google.com.		293	IN	AAAA	2a00:1450:4028:806::200e
+
+$ dig +noall +answer google.com HTTPS @127.0.0.53
+google.com.		17554	IN	HTTPS	1 . alpn="h2,h3"
+
+$ dig +noall +answer www.google.com HTTPS @127.0.0.53
+www.google.com.		16811	IN	HTTPS	1 . alpn="h2,h3"
+
+$ dig +noall +answer google.com HTTPS @8.8.8.8
+google.com.		5508	IN	HTTPS	1 . alpn="h2,h3"
+
+$ dig +noall +answer google.com NS @8.8.8.8
+google.com.		10880	IN	NS	ns1.google.com.
+google.com.		10880	IN	NS	ns2.google.com.
+google.com.		10880	IN	NS	ns3.google.com.
+google.com.		10880	IN	NS	ns4.google.com.
+
+$ resolvectl query google.com (twice)
+-- Information acquired via protocol DNS in 4.8ms.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+-- Information acquired via protocol DNS in 6.7ms.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+
+$ resolvectl statistics
+Failed to issue io.systemd.Resolve.Monitor.DumpStatistics() varlink call: io.systemd.InteractiveAuthenticationRequired
